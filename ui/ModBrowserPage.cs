@@ -170,9 +170,9 @@ internal class ModBrowserPage : ModHubListPage<ModBrowserPage, ModListing>
         };
         if (queue.UnfinishedCount > 0)
         {
-            text += "\n" + string.Format(LM.Get("mod_hub_downloads_waiting"), queue.UnfinishedCount);
+            text += " | " + string.Format(LM.Get("mod_hub_downloads_waiting"), queue.UnfinishedCount);
         }
-        if (catalog.ReachedPageCap) text += "\n" + LM.Get("mod_hub_page_cap");
+        if (catalog.ReachedPageCap) text += " | " + LM.Get("mod_hub_page_cap");
         status_label.text = text;
 
         progress.parent.gameObject.SetActive(catalog.IsLoading && catalog.TotalCount > 0);
@@ -260,9 +260,13 @@ internal class ModBrowserPage : ModHubListPage<ModBrowserPage, ModListing>
 
     private void CreateBottomBar(ModHubToolbar pFooter)
     {
-        ModHubToolbar status_line = Frame.InsertToolbar("StatusLine", pFooter.transform.GetSiblingIndex(), 24);
-        status_label = OT.CreateText(status_line.transform, "Status", 7, pColor: Color.gray);
+        // Under the buttons, like the version line of Manage Mods, so the list keeps room for three mods.
+        ModHubToolbar status_line = Frame.InsertToolbar("StatusLine", pFooter.transform.GetSiblingIndex() + 1, 10);
+        status_label = OT.CreateText(status_line.transform, "Status", 7, TextAnchor.MiddleCenter, Color.gray);
         status_label.gameObject.SetLayoutSize(pFlexibleWidth: 1, pFlexibleHeight: 1);
+        status_label.resizeTextForBestFit = true;
+        status_label.resizeTextMinSize = 5;
+        status_label.resizeTextMaxSize = 7;
 
         retry_button = pFooter.AddText("Retry", "mod_hub_retry", StartLoading);
         update_all_button = pFooter.AddText("UpdateAll", "mod_hub_update_all", UpdateAll, true);
