@@ -53,6 +53,35 @@ internal static class ModDownloadService
     }
 
     /// <summary>
+    ///     Start loading the Workshop list if nothing loaded it yet this session, e.g. before an upload.
+    /// </summary>
+    public static void EnsureCatalog()
+    {
+        if (Catalog.Status != CatalogStatus.Empty || CheckSteam() != CatalogStatus.Ready) return;
+        _ = LoadCatalogAsync();
+    }
+
+    private static async Task LoadCatalogAsync()
+    {
+        await Catalog.LoadAsync();
+        await Authors.RequestAsync(Catalog.Items.Select(listing => listing.AuthorId));
+    }
+
+    /// <summary>
+    ///     A Workshop mod with the same name as this mod that someone else uploaded, or null. Needs the
+    ///     <see cref="Catalog" /> loaded.
+    /// </summary>
+    public static ModListing FindNameTakenByOthers(ModDeclare pMod)
+    {
+        string name = pMod.Name?.Trim() ?? "";
+        if (name.Length == 0) return null;
+        ulong me = CheckSteam() == CatalogStatus.Ready ? Steam.GetSteamId() : 0;
+        return Catalog.Items.FirstOrDefault(listing => listing.Id != pMod.SteamId && listing.AuthorId != me &&
+                                                       string.Equals(listing.Title.Trim(), name,
+                                                           StringComparison.OrdinalIgnoreCase));
+    }
+
+    /// <summary>
     ///     Download a mod, or update it when it is installed already.
     /// </summary>
     public static void Download(ModListing pListing)

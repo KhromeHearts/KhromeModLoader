@@ -1,6 +1,7 @@
 using System.IO;
 using NeoModLoader.api;
 using NeoModLoader.General;
+using NeoModLoader.services;
 using NeoModLoader.utils;
 using UnityEngine;
 using UnityEngine.UI;
@@ -17,6 +18,8 @@ internal class ModUploadModeWindow : AbstractWindow<ModUploadModeWindow>
     private Button update_button;
     private GameObject view_workshop_btn_obj;
     private GameObject clear_id_btn_obj;
+    private Text notes_text;
+    private bool notes_outdated;
 
     protected override void Init()
     {
@@ -81,6 +84,20 @@ internal class ModUploadModeWindow : AbstractWindow<ModUploadModeWindow>
         mod_status_text.resizeTextForBestFit = true;
         mod_status_text.resizeTextMinSize = 6;
         mod_status_text.resizeTextMaxSize = 9;
+
+        GameObject notes_obj = new GameObject("Notes", typeof(Text));
+        notes_obj.transform.SetParent(ContentTransform);
+        notes_obj.transform.localScale = Vector3.one;
+        notes_text = notes_obj.GetComponent<Text>();
+        OT.InitializeCommonText(notes_text);
+        notes_text.alignment = TextAnchor.UpperLeft;
+        notes_text.fontSize = 7;
+        notes_text.horizontalOverflow = HorizontalWrapMode.Wrap;
+        notes_text.verticalOverflow = VerticalWrapMode.Overflow;
+        notes_text.raycastTarget = false;
+        notes_text.rectTransform.sizeDelta = new Vector2(190, 0);
+        // The name check needs the Workshop list, which can arrive after the window opened.
+        ModDownloadService.Catalog.Changed += () => notes_outdated = true;
 
         GameObject upload_btn_obj = new GameObject("UploadButton", typeof(Image), typeof(Button));
         upload_btn_obj.transform.SetParent(ContentTransform);
@@ -215,6 +232,51 @@ internal class ModUploadModeWindow : AbstractWindow<ModUploadModeWindow>
         clear_id_btn_obj.GetComponent<Button>().onClick.AddListener(OnClearIdClicked);
     }
 
+    private void Update()
+    {
+        if (!notes_outdated || selected_mod == null) return;
+        notes_outdated = false;
+        UpdateNotes();
+    }
+
+    /// <summary>
+    ///     What will happen to the Workshop picture, and warnings worth reading before uploading.
+    /// </summary>
+    private void UpdateNotes()
+    {
+        ModDeclare decl = selected_mod.GetDeclaration();
+        WorkshopPreviewImage image = WorkshopPreviewImage.Choose(decl.FolderPath, decl.IconPath);
+        var notes = new List<string>();
+        if (image.WorkshopIconTooBig)
+        {
+            notes.Add(Warning(string.Format(LM.Get("mod_upload_image_too_big"), image.RejectedWidth,
+                image.RejectedHeight, image.RejectedBytes / 1024)));
+        }
+
+        notes.Add(Info(DescribeImage(image)));
+
+        ModListing taken = ModDownloadService.FindNameTakenByOthers(decl);
+        if (taken != null) notes.Add(Warning(string.Format(LM.Get("mod_upload_name_taken"), taken.Title)));
+
+        notes_text.text = string.Join("\n\n", notes);
+        notes_text.rectTransform.sizeDelta = new Vector2(190, notes_text.preferredHeight);
+    }
+
+    private static string DescribeImage(WorkshopPreviewImage pImage)
+    {
+        if (pImage.RelativePath == null) return LM.Get("mod_upload_image_logo");
+        if (pImage.Scale > 1)
+        {
+            return string.Format(LM.Get("mod_upload_image_scaled"), pImage.RelativePath, pImage.Width, pImage.Height,
+                pImage.Width * pImage.Scale, pImage.Height * pImage.Scale);
+        }
+
+        return string.Format(LM.Get("mod_upload_image"), pImage.RelativePath, pImage.Width, pImage.Height);
+    }
+
+    private static string Info(string pText) => $"<color=#9BDB6B>{pText}</color>";
+    private static string Warning(string pText) => $"<color=#FFD54A>{pText}</color>";
+
     private void OnViewWorkshopClicked()
     {
         if (selected_mod == null) return;
@@ -339,6 +401,9 @@ internal class ModUploadModeWindow : AbstractWindow<ModUploadModeWindow>
         {
             Instance.view_workshop_btn_obj.SetActive(decl.SteamId > 0);
         }
+
+        ModDownloadService.EnsureCatalog();
+        Instance.UpdateNotes();
 
         ScrollWindow scrollWindow = Instance.GetComponent<ScrollWindow>();
         if (scrollWindow != null && scrollWindow.titleText != null)

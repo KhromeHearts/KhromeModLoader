@@ -211,5 +211,10 @@
   "mod_hub_delete_failed": "无法删除该模组。请关闭正在使用其文件的程序后重试。",
   "mod_hub_search_placeholder": "搜索模组…",
   "mod_hub_done": "完成",
-  "mod_hub_download_error_start": "Steam 无法开始下载。"
+  "mod_hub_download_error_start": "Steam 无法开始下载。",
+  "mod_upload_image": "创意工坊图片：{0}，{1}x{2}。",
+  "mod_upload_image_scaled": "创意工坊图片：{0}，从 {1}x{2} 放大到 {3}x{4}，以保持清晰。",
+  "mod_upload_image_logo": "创意工坊图片：NeoModLoader 标志，因为此模组没有图标。",
+  "mod_upload_image_too_big": "icon_workshop.png 为 {0}x{1}，{2} KB。创意工坊图片最大为 512x512 且小于 1 MB，因此不会使用它。",
+  "mod_upload_name_taken": "创意工坊上已有其他模组作者上传的名为“{0}”的模组。如果不是你的，请在 mod.json 中给你的模组换一个名字。如果是你的，请使用“更新”，并确认登录的是正确的 Steam 账号。"
 }

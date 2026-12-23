@@ -289,6 +289,11 @@ internal class ModWorkshopServiceWindows : IPlatformSpecificModWorkshopService
         return SteamClient.IsValid && SteamClient.IsLoggedOn;
     }
 
+    public ulong GetSteamId()
+    {
+        return SteamClient.IsValid ? SteamClient.SteamId.Value : 0;
+    }
+
     public async Task<ModListingPage> QueryModsAsync(int pPage, bool pRankedByTrend)
     {
         // Query is a struct: every builder method returns a changed copy.

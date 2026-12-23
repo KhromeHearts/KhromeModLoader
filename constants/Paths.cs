@@ -104,6 +104,12 @@ public static class Paths
     public static readonly string ModDeclarationFileName = "mod.json";
 
     /// <summary>
+    /// File name of a mod's Steam Workshop preview image (512x512 recommended, under 1 MB). Uploads use it
+    /// instead of the in-game icon (iconPath in mod.json, 80x80 recommended) when it exists.
+    /// </summary>
+    public static readonly string ModWorkshopIconFileName = "icon_workshop.png";
+
+    /// <summary>
     /// File name of a default mod config file for BasicMod
     /// </summary>
     public static readonly string ModDefaultConfigFileName = "default_config.json";

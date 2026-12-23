@@ -216,8 +216,8 @@ internal static class ModWorkshopService
     private static string PreparePreviewImage(ModDeclare mod_decl, string workshopPath)
     {
         string previewImagePath;
-        if (string.IsNullOrEmpty(mod_decl.IconPath) ||
-            !File.Exists(Path.Combine(mod_decl.FolderPath, mod_decl.IconPath)))
+        WorkshopPreviewImage image = WorkshopPreviewImage.Choose(mod_decl.FolderPath, mod_decl.IconPath);
+        if (image.RelativePath == null)
         {
             using Stream icon_stream = Assembly.GetExecutingAssembly()
                 .GetManifestResourceStream("NeoModLoader.resources.logo.png");
@@ -228,10 +228,45 @@ internal static class ModWorkshopService
         }
         else
         {
-            previewImagePath = Path.Combine(workshopPath, mod_decl.IconPath);
+            previewImagePath = Path.Combine(workshopPath, image.RelativePath);
+            if (image.Scale > 1) previewImagePath = EnlargePreview(previewImagePath, image.Scale, workshopPath);
         }
 
         return ApplyAIBadgeToThumbnail(previewImagePath, mod_decl.AIAttribution, mod_decl.AIBadgeCorner, mod_decl.AIBadgeStyle, workshopPath);
+    }
+
+    /// <summary>
+    ///     Enlarge the picture by a whole number without smoothing, so pixel art keeps hard edges.
+    /// </summary>
+    private static string EnlargePreview(string pPath, int pScale, string workshopPath)
+    {
+        try
+        {
+            var source = new Texture2D(2, 2, TextureFormat.RGBA32, false);
+            if (!source.LoadImage(File.ReadAllBytes(pPath))) return pPath;
+
+            Color32[] pixels = source.GetPixels32();
+            int width = source.width, height = source.height;
+            var result = new Texture2D(width * pScale, height * pScale, TextureFormat.RGBA32, false);
+            var scaled = new Color32[result.width * result.height];
+            for (int y = 0; y < result.height; y++)
+            {
+                for (int x = 0; x < result.width; x++)
+                {
+                    scaled[y * result.width + x] = pixels[y / pScale * width + x / pScale];
+                }
+            }
+
+            result.SetPixels32(scaled);
+            string outPath = Path.Combine(workshopPath, "preview.png");
+            File.WriteAllBytes(outPath, result.EncodeToPNG());
+            return outPath;
+        }
+        catch (Exception e)
+        {
+            LogService.LogWarning($"Failed to enlarge the Workshop preview: {e.Message}");
+            return pPath;
+        }
     }
 
     private static string ApplyAIBadgeToThumbnail(string originalPreviewPath, string attribution, string corner, string style, string workshopPath)

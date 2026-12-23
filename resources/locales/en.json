@@ -212,5 +212,10 @@
   "mod_hub_delete_failed": "The mod could not be deleted. Close any program using its files and try again.",
   "mod_hub_search_placeholder": "Search mods…",
   "mod_hub_done": "Done",
-  "mod_hub_download_error_start": "Steam could not start the download."
+  "mod_hub_download_error_start": "Steam could not start the download.",
+  "mod_upload_image": "Workshop picture: {0}, {1}x{2}.",
+  "mod_upload_image_scaled": "Workshop picture: {0}, enlarged from {1}x{2} to {3}x{4} so it stays sharp.",
+  "mod_upload_image_logo": "Workshop picture: the NeoModLoader logo, because this mod has no icon.",
+  "mod_upload_image_too_big": "icon_workshop.png is {0}x{1} and {2} KB. Workshop pictures must be at most 512x512 and under 1 MB, so it is not used.",
+  "mod_upload_name_taken": "A mod named \"{0}\" is already on the Workshop by another modder. If it is not yours, give your mod its own name in mod.json. If it is yours, use Update, and check that you are logged into the right Steam account."
 }

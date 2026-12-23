@@ -20,6 +20,11 @@ internal interface IPlatformSpecificModWorkshopService : IWorkshopItemActions
     bool IsSteamOnline();
 
     /// <summary>
+    ///     Steam ID of the player who is logged in, or 0 when Steam is not running.
+    /// </summary>
+    ulong GetSteamId();
+
+    /// <summary>
     ///     One page (1-based, up to 50 items) of NML mods, or null when Steam returns nothing.
     /// </summary>
     /// <param name="pPage">Page number, starting at 1</param>

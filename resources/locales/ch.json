@@ -211,5 +211,10 @@
   "mod_hub_delete_failed": "無法刪除該模組。請關閉正在使用其檔案的程式後重試。",
   "mod_hub_search_placeholder": "搜索模组…",
   "mod_hub_done": "完成",
-  "mod_hub_download_error_start": "Steam 无法开始下载。"
+  "mod_hub_download_error_start": "Steam 无法开始下载。",
+  "mod_upload_image": "工作坊圖片：{0}，{1}x{2}。",
+  "mod_upload_image_scaled": "工作坊圖片：{0}，從 {1}x{2} 放大到 {3}x{4}，以保持清晰。",
+  "mod_upload_image_logo": "工作坊圖片：NeoModLoader 標誌，因為此模組沒有圖示。",
+  "mod_upload_image_too_big": "icon_workshop.png 為 {0}x{1}，{2} KB。工作坊圖片最大為 512x512 且小於 1 MB，因此不會使用它。",
+  "mod_upload_name_taken": "工作坊上已有其他模組作者上傳的名為「{0}」的模組。如果不是你的，請在 mod.json 中為你的模組換一個名字。如果是你的，請使用「更新」，並確認登入的是正確的 Steam 帳號。"
 }
