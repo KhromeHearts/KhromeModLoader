@@ -150,6 +150,41 @@ public class ModConfigItem
     }
 
     /// <summary>
+    ///     Find the static method named by <see cref="CallBack" /> ("Type:Method").
+    /// </summary>
+    /// <remarks>
+    ///     <see cref="AccessTools.Method(string, Type[], Type[])" /> scans every type of every loaded assembly, about
+    ///     0.2 s per call with many mods installed, and every config item called it, so a mod with 100 callbacks took
+    ///     20 s to load. Asking each assembly for the type by name finds the same type, in the same order, at once.
+    /// </remarks>
+    private MethodInfo FindCallback(Type pParameter)
+    {
+        var parameters = new[] { pParameter };
+        int split = CallBack.LastIndexOf(':');
+        if (split > 0)
+        {
+            string type_name = CallBack.Substring(0, split);
+            foreach (Assembly assembly in AppDomain.CurrentDomain.GetAssemblies())
+            {
+                Type type;
+                try
+                {
+                    type = assembly.GetType(type_name, false);
+                }
+                catch
+                {
+                    continue;
+                }
+
+                if (type != null) return AccessTools.Method(type, CallBack.Substring(split + 1), parameters);
+            }
+        }
+
+        // Names this cannot read, e.g. assembly-qualified ones, still work the old way.
+        return AccessTools.Method(CallBack, parameters);
+    }
+
+    /// <summary>
     ///     Set value of this item
     /// </summary>
     /// <param name="val">It's type should match this item's <see cref="Type" /></param>
@@ -165,7 +200,7 @@ public class ModConfigItem
                     BoolVal = Convert.ToBoolean(val);
                     if (!string.IsNullOrEmpty(CallBack) && !pSkipCallback)
                     {
-                        if (callback == null) callback = AccessTools.Method(CallBack, new Type[1] { typeof(bool) });
+                        if (callback == null) callback = FindCallback(typeof(bool));
 
                         if (callback == null)
                             LogService.LogWarning($"No found callback({typeof(bool)}) {CallBack}");
@@ -191,7 +226,7 @@ public class ModConfigItem
                     FloatVal = Math.Max(MinFloatVal, Math.Min(MaxFloatVal, FloatVal));
                     if (!string.IsNullOrEmpty(CallBack) && !pSkipCallback)
                     {
-                        MethodInfo callback = AccessTools.Method(CallBack, new Type[1] { typeof(float) });
+                        MethodInfo callback = FindCallback(typeof(float));
                         if (callback == null)
                             LogService.LogWarning($"No found callback({typeof(float)}) {CallBack}");
                         else
@@ -216,7 +251,7 @@ public class ModConfigItem
                     IntVal = Math.Max(MinIntVal, Math.Min(MaxIntVal, IntVal));
                     if (!string.IsNullOrEmpty(CallBack) && !pSkipCallback)
                     {
-                        MethodInfo callback = AccessTools.Method(CallBack, new Type[1] { typeof(int) });
+                        MethodInfo callback = FindCallback(typeof(int));
                         if (callback == null)
                             LogService.LogWarning($"No found callback({typeof(int)}) {CallBack}");
                         else
@@ -240,7 +275,7 @@ public class ModConfigItem
                     TextVal = Convert.ToString(val);
                     if (!string.IsNullOrEmpty(CallBack) && !pSkipCallback)
                     {
-                        MethodInfo callback = AccessTools.Method(CallBack, new Type[1] { typeof(string) });
+                        MethodInfo callback = FindCallback(typeof(string));
                         if (callback == null)
                             LogService.LogWarning($"No found callback({typeof(string)}) {CallBack}");
                         else
@@ -265,7 +300,7 @@ public class ModConfigItem
                     IntVal = ModConfigSelectOptionCodec.ClampIndex(IntVal, Math.Max(0, MaxIntVal));
                     if (!string.IsNullOrEmpty(CallBack) && !pSkipCallback)
                     {
-                        MethodInfo callback = AccessTools.Method(CallBack, new Type[1] { typeof(int) });
+                        MethodInfo callback = FindCallback(typeof(int));
                         if (callback == null)
                             LogService.LogWarning($"No found callback({typeof(int)}) {CallBack}");
                         else
